@@ -81,3 +81,19 @@ def fill(t):
                 ('Rangeret ud fra vores samlede vurdering.','Tjenester, vi samarbejder med, vises først. Rækkefølgen er påvirket af den betaling, vi får fra dem.')]:
         t=t.replace(a,b)
     return t
+# Lange SEO-tekster på anmeldelser
+_RS={}
+exec(open('/home/claude/dateworld-site/build/review_seo_all.py').read(),_RS)
+_RMAP={'40plus':'40plus-dk','academic':'academic-singles','swirvy':'swirvy-date','scor':'scor-dk'}
+_RSEC={}
+for _k,_v in _RS['S'].items():
+    _slug=_RMAP.get(_k,_k)+'-anmeldelse'
+    _RSEC[_slug]=''.join('<section %sclass="blk"><h2>%s</h2>%s</section>'%('id="baggrund" ' if i==0 else '',h,''.join('<p>%s</p>'%p for p in ps)) for i,(h,ps) in enumerate(_v))
+_fill4=fill
+def fill(t):
+    t=_fill4(t)
+    m=re.search(r'<link rel="canonical" href="[^"]*/([a-z0-9-]+-anmeldelse)/"',t) or re.search(r'href="/([a-z0-9-]+-anmeldelse)/" aria-current',t)
+    slug=m.group(1) if m else None
+    if slug in _RSEC and 'id="baggrund" class="blk bg"' in t:
+        t=re.sub(r'<section id="baggrund" class="blk bg">.*?</section>',lambda _:_RSEC[slug],t,count=1,flags=re.S)
+    return t
