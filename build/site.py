@@ -110,8 +110,18 @@ def crumbs(c): return '<nav class="crumbs" aria-label="Brødkrummer"><a href="/"
 def faqsec(qs,lede='Det, de fleste spørger om.'):
     return '<section class="lsec" id="faq"><div class="wrap faq-grid"><div><h2 class="lh2">Spørgsmål og svar</h2><p class="lede">%s</p></div><div class="qa">%s</div></div></section>'%(lede,''.join('<details%s><summary><span>%s</span>%s</summary><p>%s</p></details>'%(' open' if i==0 else '',q,PLUS,a) for i,(q,a) in enumerate(qs)))
 # Provision pr. tjeneste (kr. pr. salg/lead). Tjenester med aktivt affiliate-link vises først, højeste provision øverst.
-COMM={'dating':1,'senior':1,'scor':1,'erox':1,'sexhunt':1}
+COMM={'dating':56,'senior':40,'scor':33,'erox':16,'sexhunt':16}
 def _ord(keys): return sorted(keys,key=lambda k:(-COMM.get(k,0),list(keys).index(k)))
+def seo_groups(items,title=None,minw=165):
+    gs=[];cur=[]
+    for h,p in items:
+        cur.append((h,p))
+        if sum(len(x[1].split()) for x in cur)>=minw: gs.append(cur);cur=[]
+    if cur:
+        if gs: gs[-1]+=cur
+        else: gs.append(cur)
+    html=''.join('<h2>%s</h2>'%g[0][0]+''.join(('<h3>%s</h3>'%h if i else '')+'<p>%s</p>'%p for i,(h,p) in enumerate(g)) for g in gs)
+    return '<section class="prose seo-long" id="mere"><div class="wrap"><div class="seo-col">%s</div></div></section>'%html
 def hub(c):
     c=dict(c);c['brands']=_ord(c['brands']);c['picks']=sorted(c['picks'],key=lambda p:(-COMM.get(p[0],0),c['picks'].index(p)))
     bs=[B[k] for k in c['brands']]
@@ -127,7 +137,7 @@ def hub(c):
         body+='<section class="lsec lgray" id="gennemgang"><div class="wrap"><div class="sec-head"><h2>Gennemgang</h2><span class="rule" aria-hidden="true"></span></div><div class="lcards">%s</div></div></section>'%cards
     body+=faqsec(c['faq'])
     seo=L.get(c['url']) or c['seo']; half=(len(seo)+1)//2
-    body+='<section class="prose" id="mere"><div class="wrap"><h2>%s: det skal du vide</h2><div class="prose-cols"><div>%s</div><div>%s</div></div></div></section>'%(c['crumb'],''.join('<h3>%s</h3><p>%s</p>'%x for x in seo[:half]),''.join('<h3>%s</h3><p>%s</p>'%x for x in seo[half:]))
+    body+=seo_groups(seo,c['crumb']+': det skal du vide')
     body+='<section class="lsec"><div class="wrap"><div class="lom"><h2>Om denne side</h2><p>Vi sammenligner de tjenester, vi har gennemgået, ud fra deres hjemmesider, priser, vilkår og brugernes anmeldelser. Dateworld får betaling, hvis du opretter et medlemskab via vores links. Det påvirker ikke rækkefølgen eller det, vi skriver. <a href="/saadan-arbejder-vi/">Sådan arbejder vi</a></p></div></div></section>'
     return shell(body,c['title'])
 for c in H: put(c['url'],hub(c),c['title'],c['lede'][:155])

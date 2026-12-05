@@ -97,3 +97,46 @@ def fill(t):
     if slug in _RSEC and 'id="baggrund" class="blk bg"' in t:
         t=re.sub(r'<section id="baggrund" class="blk bg">.*?</section>',lambda _:_RSEC[slug],t,count=1,flags=re.S)
     return t
+# Sortér sammenligningslister: højeste provision først
+CN={'Dating.dk':56,'Senior.dk':40,'Scor.dk':33,'Erox.dk':16,'Sexhunt.dk':16}
+def _reorder(t):
+    out=[];pos=0
+    for m in re.finditer(r'(?:<article class="tr[^"]*"[^>]*>.*?</article>\s*){2,}',t,flags=re.S):
+        block=m.group(0);arts=re.findall(r'<article class="tr[^"]*"[^>]*>.*?</article>',block,flags=re.S)
+        def nm(a):
+            h=re.search(r'<h3>([^<]+)</h3>',a);return h.group(1) if h else ''
+        srt=sorted(arts,key=lambda a:-CN.get(nm(a),0))
+        if [nm(a) for a in srt]==[nm(a) for a in arts]: continue
+        new=[]
+        for i,a in enumerate(srt):
+            a=re.sub(r'<article class="tr( top)?"',('<article class="tr top"' if i==0 else '<article class="tr"'),a,count=1)
+            a=a.replace('<span class="pick-tab">Vores anbefaling</span>','')
+            if i==0: a=a.replace('<span class="no">','<span class="pick-tab">Vores anbefaling</span><span class="no">',1)
+            a=re.sub(r'<span class="no">\d+</span>','<span class="no">%d</span>'%(i+1),a,count=1)
+            new.append(a)
+        out.append((m.start(),m.end(),''.join(new)))
+    for s,e,n in reversed(out): t=t[:s]+n+t[e:]
+    return t
+_fill5=fill
+def fill(t):
+    t=_reorder(_fill5(t))
+    # "Reklamelink" kun ved rigtige affiliate-links
+    t=re.sub(r'(<a class="(?:visit|cta)[^"]*" href="[^"]*" rel="nofollow noopener"[^>]*>.*?</a>\s*<div class="under">)<span>Reklamelink</span>',r'\1',t,flags=re.S)
+    return t
+_SS={};exec(open('/home/claude/dateworld-site/build/seo_static.py').read(),_SS)
+def _seo_groups(items,minw=165):
+    gs=[];cur=[]
+    for h,p in items:
+        cur.append((h,p))
+        if sum(len(x[1].split()) for x in cur)>=minw: gs.append(cur);cur=[]
+    if cur:
+        if gs: gs[-1]+=cur
+        else: gs.append(cur)
+    return '<section class="prose seo-long" id="mere"><div class="wrap"><div class="seo-col">%s</div></div></section>'%''.join('<h2>%s</h2>'%g[0][0]+''.join(('<h3>%s</h3>'%h if i else '')+'<p>%s</p>'%p for i,(h,p) in enumerate(g)) for g in gs)
+_fill6=fill
+def fill(t):
+    t=_fill6(t)
+    m=re.search(r'<link rel="canonical" href="https://dateworld\.dk/([a-z-]+)/"',t)
+    if m and m.group(1) in _SS['SS'] and 'class="prose" id="mere"' in t:
+        t=re.sub(r'<section class="prose" id="mere">.*?</section>',lambda _:_seo_groups(_SS['SS'][m.group(1)][1]),t,count=1,flags=re.S)
+    return t
