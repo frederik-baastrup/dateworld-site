@@ -53,3 +53,7 @@ add_filter('show_admin_bar','__return_false');
 ''')
 json.dump(out,open('/home/claude/dateworld-site/public/wp-export/pages.json','w') if os.path.isdir('/home/claude/dateworld-site/public/wp-export') else open('/tmp/pages.json','w'),ensure_ascii=False)
 print(len(out),'pages', len(css)//1024,'KB css', menujs is not None)
+
+import shutil as _sh,os as _os
+_sh.make_archive('/home/claude/wp/dateworld','zip','/home/claude/wp','dateworld')
+_sh.copy('/home/claude/wp/dateworld.zip','/home/claude/dateworld-site/public/wp-export/dateworld.zip') if _os.path.isdir('/home/claude/dateworld-site/public/wp-export') else None
