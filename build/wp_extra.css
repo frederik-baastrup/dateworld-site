@@ -21,3 +21,13 @@ a.cta[rel*=nofollow] i,a.visit[rel*=nofollow] i{background:#fff!important;color:
 .seo-long .seo-col h2:first-child{margin-top:0}
 .seo-long .seo-col h3{margin:22px 0 8px;font-size:18px}
 .seo-long .seo-col p{margin:0 0 14px;line-height:1.7}
+/* Sticky mobilknap */
+.mcta{display:none}
+@media (max-width:760px){.mcta{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:60;background:#fff;border:1px solid #e7e1e3;border-radius:8px;padding:8px 8px 8px 14px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.mcta small{display:block;font-size:11px;color:#7a6e72}.mcta b{font-size:15px}.mcta .visit{flex:0 0 auto;padding:10px 14px}
+body{padding-bottom:76px}}
+/* Ekstra knapper i anmeldelser */
+.rcta{margin:18px 0 0}.rcta .cta{display:inline-flex}
+/* Partnerboks i guides */
+.gpart{border:1px solid #e7e1e3;border-radius:8px;padding:18px 20px;margin:28px 0;background:#faf7f8;display:flex;flex-direction:column;gap:10px}
+.gpart b{font-size:17px}.gpart p{margin:0}.gpart .cta{justify-content:center}.gpart small{color:#7a6e72;font-size:11px}

@@ -140,3 +140,44 @@ def fill(t):
     if m and m.group(1) in _SS['SS'] and 'class="prose" id="mere"' in t:
         t=re.sub(r'<section class="prose" id="mere">.*?</section>',lambda _:_seo_groups(_SS['SS'][m.group(1)][1]),t,count=1,flags=re.S)
     return t
+# --- Logoer: Tinder og Happn (WP-medier) ---
+LOGO['Tinder']=('/wp-content/uploads/2026/12/tinder-logo.png',0)
+LOGO['Happn']=('/wp-content/uploads/2026/12/happn-logo.png',0)
+def limg(n):
+    f,d=LOGO[n];src=f if f.startswith('/') else LP+f
+    st='max-width:84%;max-height:58%;object-fit:contain'+(';background:#1d1418;padding:5px 8px;border-radius:5px;box-sizing:content-box;max-height:44%' if d else '')
+    return '<img src="%s" alt="%s" style="%s">'%(src,n,st)
+# --- Konvertering ---
+def _cro(t):
+    # 1) Knaptekst: "Opret gratis profil" hvor oprettelse er gratis
+    def btn(a):
+        if 'Gratis oprettelse</small><b>Ja</b>' in a:
+            a=a.replace('<span>Besøg siden</span>','<span>Opret gratis profil</span>')
+        return a
+    t=re.sub(r'<article class="tr[^"]*"[^>]*>.*?</article>',lambda m:btn(m.group(0)),t,flags=re.S)
+    # 2) Sticky mobilknap for nr. 1 på sammenligningssider
+    m=re.search(r'<article class="tr top"[^>]*>.*?<h3>([^<]+)</h3>.*?<a class="visit" href="([^"]+)" rel="([^"]+)"',t,flags=re.S)
+    if m and 'sponsored' in m.group(3) and 'class="mcta"' not in t:
+        n,h,r=m.groups()
+        bar='<div class="mcta"><span><small>Vores nr. 1</small><b>%s</b></span><a class="visit" href="%s" rel="%s"><span>Besøg %s</span><i></i></a></div>'%(n,h,r,n)
+        t=t.replace('</main>',bar+'</main>',1)
+    # 3) Ekstra knapper i anmeldelser efter Priser og Konklusion
+    c=re.search(r'<a class="cta" href="([^"]+)" rel="([^"]+)"[^>]*>',t)
+    nm=re.search(r'<link rel="canonical" href="https://dateworld\.dk/[a-z0-9-]+-anmeldelse/"',t)
+    if c and nm and 'sponsored' in c.group(2) and 'class="rcta"' not in t:
+        h1=re.search(r'<h1[^>]*>([^<]+?) anmeldelse',t);name=h1.group(1).strip() if h1 else 'siden'
+        btn2='<p class="rcta"><a class="cta" href="%s" rel="%s">Besøg %s</a></p>'%(c.group(1),c.group(2),name)
+        for sid in ('priser','konklusion'):
+            t=re.sub(r'(<section id="%s"[^>]*>.*?)(</section>)'%sid,lambda mm:mm.group(1)+btn2+mm.group(2),t,count=1,flags=re.S)
+    # 4) Partnerboks midt i guides
+    if '<article class="rart">' in t and 'class="gpart"' not in t:
+        box=('<aside class="gpart"><b>Klar til at møde nogen?</b><p>To danske datingsider, vi samarbejder med:</p>'
+             '<a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=14854&amp;bannerid=39174" rel="sponsored nofollow" class="cta">Opret gratis profil på Dating.dk</a>'
+             '<a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=14854&amp;bannerid=37441" rel="sponsored nofollow" class="cta">Senior.dk – for dig over 50</a>'
+             '<small>Reklamelinks</small></aside>')
+        hs=[m.start() for m in re.finditer(r'<h2',t[t.find('<article class="rart">'):])]
+        if len(hs)>=3:
+            pos=t.find('<article class="rart">')+hs[2];t=t[:pos]+box+t[pos:]
+    return t
+_fill7=fill
+def fill(t): return _cro(_fill7(t))
