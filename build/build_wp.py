@@ -38,7 +38,7 @@ body_open=re.search(r'<body[^>]*>',front).group(0)
 top_markup=front[front.index(body_open)+len(body_open):front.index('<main')]
 foot=front[front.index('<footer'):front.index('</footer>')+9]
 open(T+'/header.php','w',encoding='utf-8').write('<!DOCTYPE html>\n<html lang="da">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'+links+'\n<?php wp_head(); ?>\n</head>\n'+body_open.replace('<body','<body <?php body_class(); ?>',1).replace('<body <?php body_class(); ?> class=','<body class=')+'\n'+fixsrc(top_markup))
-open(T+'/footer.php','w',encoding='utf-8').write(fixsrc(foot)+'\n<script>'+menujs+'</script>\n<?php wp_footer(); ?>\n</body>\n</html>\n')
+open(T+'/footer.php','w',encoding='utf-8').write(fixsrc(foot)+'\n<script>'+menujs+'</script>\n<script>'+open('/home/claude/dateworld-site/build/track.js').read()+'</script>\n<?php wp_footer(); ?>\n</body>\n</html>\n')
 tpl="<?php get_header(); while(have_posts()){the_post(); echo apply_filters('the_content',get_the_content());} get_footer();"
 for f in ['index.php','page.php','single.php']: open(T+'/'+f,'w').write(tpl)
 open(T+'/functions.php','w').write(r'''<?php
