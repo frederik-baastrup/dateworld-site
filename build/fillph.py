@@ -191,3 +191,13 @@ def fill(t):
         intro='<div class="rintro">'+''.join('<p>%s</p>'%p for p in _RIS[m.group(1)])+'</div>'
         t=re.sub(r'(<section id="kort"[^>]*>\s*<h2>[^<]*</h2>)',lambda mm:mm.group(1)+intro,t,count=1)
     return t
+_RV={};exec(open('/home/claude/dateworld-site/build/review_vsum.py').read(),_RV)
+_RVS={_RMAP.get(k,k)+'-anmeldelse':v for k,v in _RV['V'].items()}
+_fill9=fill
+def fill(t):
+    t=_fill9(t)
+    m=re.search(r'<link rel="canonical" href="https://dateworld\.dk/([a-z0-9-]+-anmeldelse)/"',t)
+    if m and m.group(1) in _RVS and 'class="vsum"' not in t:
+        box='<div class="vsum"><h3>Samlet set</h3>'+''.join('<p>%s</p>'%p for p in _RVS[m.group(1)])+'</div>'
+        t=re.sub(r'(<section id="vurdering"[^>]*>.*?)(</section>)',lambda mm:mm.group(1)+box+mm.group(2),t,count=1,flags=re.S)
+    return t
